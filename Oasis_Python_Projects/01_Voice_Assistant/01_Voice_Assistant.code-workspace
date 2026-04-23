@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../02_BMI_Calculator_Tkinter"
+		},
+		{
+			"path": "../03_Password_Generator_CLI"
+		},
+		{
+			"path": "../04_Weather_App"
+		},
+		{
+			"path": "../05_Chat_App_Flask_SocketIO"
+		}
+	],
+	"settings": {}
+}

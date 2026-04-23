@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Flask Chat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body { font-family: system-ui, Arial, sans-serif; max-width: 720px; margin: 2rem auto; }
+      #chat { border: 1px solid #ccc; height: 360px; overflow-y: auto; padding: .5rem; }
+      input, button { padding: .5rem; }
+      .sys { color: #666; font-style: italic; }
+      .msg { margin: .25rem 0; }
+      .nick { font-weight: bold; margin-right: .25rem; }
+    </style>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  </head>
+  <body>
+    <h1>Chat</h1>
+    <div>
+      <label>Nickname <input id="nick" placeholder="Alice" value="Guest"></label>
+      <label>Room <input id="room" placeholder="general" value="general"></label>
+      <button id="join">Join</button>
+      <button id="leave">Leave</button>
+    </div>
+
+    <div id="chat"></div>
+    <div>
+      <input id="text" placeholder="Type message…" style="width:70%">
+      <button id="send">Send</button>
+    </div>
+
+    <script>
+      const socket = io();
+      const chat = document.getElementById('chat');
+      const nick = document.getElementById('nick');
+      const room = document.getElementById('room');
+      const text = document.getElementById('text');
+
+      function line(html){ const p=document.createElement('p'); p.innerHTML=html; p.className='msg'; chat.appendChild(p); chat.scrollTop=chat.scrollHeight; }
+
+      document.getElementById('join').onclick = () => {
+        socket.emit('join', {room: room.value, nick: nick.value});
+      };
+      document.getElementById('leave').onclick = () => {
+        socket.emit('leave', {room: room.value, nick: nick.value});
+      };
+      document.getElementById('send').onclick = () => {
+        socket.send({room: room.value, nick: nick.value, msg: text.value});
+        text.value='';
+      };
+
+      socket.on('message', data => {
+        if (data.msg && !data.nick) line(`<span class="sys">${data.msg}</span>`);
+        else line(`<span class="nick">${data.nick}:</span> ${data.msg}`);
+      });
+    </script>
+  </body>
+</html>
